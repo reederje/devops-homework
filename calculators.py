@@ -413,10 +413,33 @@ def calculate_heart_score(history, ecg, age_score, risk_factors, troponin):
          ``'interpretation'``.
     """
     # TODO: Students — implement this function
-    raise NotImplementedError(
-        "calculate_heart_score() is not yet implemented. "
-        "Please implement this function according to the docstring."
-    )
+    if not all(isinstance(param, int) and 0 <= param <= 2 for param in
+               [history, ecg, age_score, risk_factors, troponin]):
+        raise ValueError("All parameters must be integers with value 0, 1, or 2.")
+    score = history + ecg + age_score + risk_factors + troponin
+    if score <= 3:
+        risk_level = 'low'
+        interpretation = (
+            f"HEART Score: {score} (Low risk). "
+            "Consider early discharge with outpatient follow-up."
+        )
+    elif score <= 6:
+        risk_level = 'moderate'
+        interpretation = (
+            f"HEART Score: {score} (Moderate risk). "
+            "Recommend observation and serial troponin measurements."
+        )
+    else:
+        risk_level = 'high'
+        interpretation = (
+            f"HEART Score: {score} (High risk). "
+            "Recommend early invasive strategy (e.g. coronary angiography)."
+        )
+    return {
+        "score": score,
+        "risk_level": risk_level,
+        "interpretation": interpretation,
+    }
 
 
 # =============================================================================
@@ -557,7 +580,60 @@ def calculate_pecarn(age_months, gcs, altered_mental_status,
            low          → 'CT scan NOT recommended'
     """
     # TODO: Students — implement this function
-    raise NotImplementedError(
-        "calculate_pecarn() is not yet implemented. "
-        "Please implement this function according to the docstring."
-    )
+    if not (3 <= gcs <= 15):
+        raise ValueError("GCS must be between 3 and 15 inclusive.")
+    if age_months < 24:
+        if gcs < 15 or palpable_skull_fracture or altered_mental_status:
+            risk_level = 'high'
+            recommendation = 'CT scan recommended'
+            interpretation = (
+                "High risk of clinically important traumatic brain injury (ciTBI). "
+                "Recommend CT scan for further evaluation."
+            )
+        elif (loss_of_consciousness or scalp_hematoma_location == 'non-frontal' or
+              severe_mechanism or vomiting):
+            risk_level = 'intermediate'
+            recommendation = (
+                "CT scan versus observation: individualise based on physician experience, "
+                "multiple vs isolated findings, worsening symptoms, age < 3 months, "
+                "parental preference"
+            )
+            interpretation = (
+                "Intermediate risk of ciTBI. Consider CT scan versus observation based on clinical factors."
+            )
+        else:
+            risk_level = 'low'
+            recommendation = 'CT scan NOT recommended'
+            interpretation = (
+                "Low risk of ciTBI (< 0.02 %). CT scan is not recommended; consider observation."
+            )
+    else:
+        if gcs < 15 or signs_basal_skull_fracture or altered_mental_status:
+            risk_level = 'high'
+            recommendation = 'CT scan recommended'
+            interpretation = (
+                "High risk of clinically important traumatic brain injury (ciTBI). "
+                "Recommend CT scan for further evaluation."
+            )
+        elif (loss_of_consciousness or vomiting or severe_mechanism or
+              severe_headache):
+            risk_level = 'intermediate'
+            recommendation = (
+                "CT scan versus observation: individualise based on physician experience, "
+                "multiple vs isolated findings, worsening symptoms, age < 3 months, "
+                "parental preference"
+            )
+            interpretation = (
+                "Intermediate risk of ciTBI. Consider CT scan versus observation based on clinical factors."
+            )
+        else:
+            risk_level = 'low'
+            recommendation = 'CT scan NOT recommended'
+            interpretation = (
+                "Low risk of ciTBI (< 0.02 %). CT scan is not recommended; consider observation."
+            )
+    return {
+        "risk_level": risk_level,
+        "recommendation": recommendation,
+        "interpretation": interpretation,
+    }
