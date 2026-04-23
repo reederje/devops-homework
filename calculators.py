@@ -413,10 +413,33 @@ def calculate_heart_score(history, ecg, age_score, risk_factors, troponin):
          ``'interpretation'``.
     """
     # TODO: Students — implement this function
-    raise NotImplementedError(
-        "calculate_heart_score() is not yet implemented. "
-        "Please implement this function according to the docstring."
-    )
+    if not all(isinstance(param, int) and 0 <= param <= 2 for param in
+               [history, ecg, age_score, risk_factors, troponin]):
+        raise ValueError("All parameters must be integers with value 0, 1, or 2.")
+    score = history + ecg + age_score + risk_factors + troponin
+    if score <= 3:
+        risk_level = 'low'
+        interpretation = (
+            f"HEART Score: {score} (Low risk). "
+            "Consider early discharge with outpatient follow-up."
+        )
+    elif score <= 6:
+        risk_level = 'moderate'
+        interpretation = (
+            f"HEART Score: {score} (Moderate risk). "
+            "Recommend observation and serial troponin measurements."
+        )
+    else:
+        risk_level = 'high'
+        interpretation = (
+            f"HEART Score: {score} (High risk). "
+            "Recommend early invasive strategy (e.g. coronary angiography)."
+        )
+    return {
+        "score": score,
+        "risk_level": risk_level,
+        "interpretation": interpretation,
+    }
 
 
 # =============================================================================
